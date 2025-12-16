@@ -1,0 +1,57 @@
+// This is your Prisma schema file
+// Learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// User entity - المستخدم الأساسي
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String   // Hashed
+  role      Role
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relation: إذا كان متطوع
+  volunteerProfile VolunteerProfile?
+
+  @@map("users")
+}
+
+// VolunteerProfile - ملف المتطوع
+model VolunteerProfile {
+  id        String           @id @default(uuid())
+  userId    String           @unique
+  fullName  String
+  phone     String?
+  status    VolunteerStatus  @default(PENDING)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  // Relation
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("volunteer_profiles")
+}
+
+// الصلاحيات الخمس فقط - MVP
+enum Role {
+  SUPER_ADMIN
+  EXECUTIVE_DIRECTOR
+  DEPARTMENT_HEAD
+  PROJECT_MANAGER
+  VOLUNTEER
+}
+
+// حالات المتطوع
+enum VolunteerStatus {
+  PENDING   // في انتظار المراجعة
+  APPROVED  // مقبول
+  REJECTED  // مرفوض
+}
